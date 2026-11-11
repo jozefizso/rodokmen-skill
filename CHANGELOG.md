@@ -6,106 +6,55 @@ dá v repozitáři **Watch → Custom → Releases**.
 
 Projekt založený starší verzí Claude sám nabídne aktualizovat (pozná to podle souboru `VERZE`).
 
-## 0.13.1 – 22. 12. 2026
+## 0.11.2 – 11. 11. 2026
 
-Skill jde nově používat i v Codexu, zatím zkušebně. V Claude Code se nic nemění.
-
-**Nové**
-- Codex: nainstalujete ho stejnou větou jako v Claude Code („Nainstaluj mi plugin rodokmen z …“) a aktualizujete větou
-  „Aktualizuj plugin rodokmen“.
-- Codex standardně blokuje internet, takže by nešlo stahovat z archivů. Při zakládání projektu se vás proto zeptá,
-  jestli ho smí pro složku rodokmenu povolit (#42, díky xsigik).
-- Kontrola verze pozná i skill nainstalovaný v Codexu a poradí, jak ho aktualizovat.
-
-**Dobré vědět**
-- Hlídač sítě funguje jen v Claude Code. V Codexu brzdí stahování samotné nástroje.
-
-## 0.13.0 – 22. 12. 2026
-
-Nové archivy a databáze a společná paměť o farách a knihách. Formát dat se nemění. Nové nástroje se do projektu
-dostanou při aktualizaci (Claude ji nabídne sám).
-
-**Velké díky: Borda** za přípravu celého vydání – výběr příspěvků, jejich úpravy a testy (#302).
+Verze 0.10.0 až 0.11.1 tohoto forku přeskládané na nejnovější upstream (0.10.0 od sarsonj): zachovává všechny změny
+forku a přebírá přepracované návody z upstreamu.
 
 **Nové**
-- Claude si pamatuje, do které fary která ves v které době patřila a za které roky jsou její knihy online. Ke knihám si
-  píše, kde je rejstřík a na kterém snímku začíná který rok, takže příště otevře rovnou správné místo. Využijí to všechny
-  vaše rodokmeny, proto je to mimo projekt, ve složce `.rodokmen_sdilene` ve vašem uživatelském účtu (#293, díky ondrajanak).
-- Židovské matriky, kontrolní matriky a familiantské knihy na zayt.org (#291, díky filiptoth94).
-- Sčítání lidu 1857–1921: návod, kde a jak ho v jednotlivých archivech najít. Západní Čechy (Porta fontium) jdou i bez
-  prohlížeče. Ukázkový projekt má nově i zápis ze sčítání 1921 (#255, díky xkraust).
-- Slovensko: sčítání 1930 na Slovakianě v prohlížeči (#199) a hroby na cintoriny.sk (#117, díky jozefizso).
-- Oběti 2. světové války: databáze obětí holocaust.cz (#123), Arolsen Archives (#124) a zemřelí v Mauthausenu (#122).
-  Holocaust.cz a Arolsen chtějí souhlas s podmínkami – Claude vám je ukáže, zeptá se a bez vašeho „ano“ nic nestáhne
-  (díky srameko).
-- Encyklopedie dějin města Brna: adresy, povolání a hroby (#121, díky srameko).
-
-**Návody**
-- Než Claude otevře první snímek, zjistí, do které fary ves v hledaném roce patřila.
-- Co z holocaust.cz a Arolsenu smí na rodinný web: přepis s citací a odkazem ano, kopie karty z Arolsenu ne.
-
-## 0.12.5 – 21. 12. 2026
-
-Návody, dokumentace a drobnosti od přispěvatelů. Nic se nemění ve formátu dat ani šablony webu, projekty se aktualizují jako obvykle.
-
-**Nové**
-- Jednodušší instalace a aktualizace: stačí o ně požádat Clauda („Nainstaluj mi plugin rodokmen z…“), nebo použít
-  jeden příkaz v terminálu (díky Borda).
-- Doporučené modely: hlavní Claude Opus 5.6 (staré písmo čte výrazně lépe než Opus 5.5), pro pomocníky Sonnet 5.6.
-- Přehled všeho, co jde nastavit (velikost a složka mezipaměti snímků, složka brzdy, cesta k `curl`), je
-  v `docs/nastaveni.md` (díky AdamFiser).
-- Návod ke sporným čtením: nejdřív je znovu projde silnější model ze snímků na disku, uživateli jde jen zbytek
-  (díky ondrejcitek-star); u příjmení se vždy ověřuje první písmeno (ſſ × P, Sl- × K, díky svamberk).
-- Nové prameny v návodech: písemnosti vrchnosti, zemské desky a databáze vodních mlýnů (díky mandmi92); FamilySearch
-  ve vestavěném prohlížeči a sčítání lidu (díky zdenekhejl); SOA Třeboň čti v přiblížení a při varování
-  archivu „Příliš mnoho požadavků“ přestaň (díky elhombreforestal).
-- Kontrola dat počítá řádky deníku s ID jako `BA-1` a upozorní na opakovaná ID; návody k předání výzkumu a GEDCOM
-  (díky vlapacek). eBadatelna hlásí, že čeká na další pokus (díky vlapacek).
+- Základ je upstream 0.10.0: kratší `SKILL.md`, `reference/instalace.md`, česká `metodika.md`, Cloudflare s vlastním
+  názvem webu, opravy Windows a BOM, matriční úřad podle § 25b.
+- Zůstává vše z forku: výzkum po kolech (`rodokmen-orchestrace`, čtenář `rodokmen-ctenar` na Sonnetu, nezávislý
+  pohled `tools/audit.py`), sčítací hárky 1930 ze Slovakiany, nástroje pro další archivy (Litoměřice, Brno, židovské
+  matriky, Matricula, vězni a oběti), `RODINA` a stromový graf, více příběhů, stránky Statistiky a Domy, Cursor, Codex a OMP.
 
 **Opravy**
-- Knihy úmrtí jdou do archivu po 75 letech od posledního zápisu, ne po 30 (§ 23 zákona 301/2000 Sb.); 30 let platí jen
-  pro vydání jednotlivého zápisu na úřadě. Opraveno v návodech, v README i ve výpisu
-  `ged_import.py` (díky jirihajek).
-- README správně uvádí, že pražské matriky (AHMP) a ZA Opava jdou jen přes Claude in Chrome.
-- Brzda zná limity krajských Krameriů (kramerius.cbvk.cz, kramerius.svkpk.cz); nový projekt ignoruje složky
-  `.playwright-mcp/` a `dokumenty/originaly/` (díky jirihajek a vlapacek).
-- Překlep ve větě o dotazech na uživatele (díky chrabros).
+- Při slučování zvoleno: `npm ci` místo `npm install` (zamčené verze), `RODINA` se čte i z exportu webu a hlídá
+  `kontrola.py`, vějíř si ponechává plynulý zoom (#165) a soubory s BOM čtou i příběhy a deník.
+- Návody z forku (Node ≥ 22.19.0, `AGENTS.md`, sourozenci a další manželství do `RODINA`, vodnimlyny.cz, zemské desky)
+  přepsané do nové struktury návodů; `SKILL.md` zůstal pod 30 KB.
 
-## 0.12.4 – 21. 12. 2026
-
-Souhrn oprav, které do skillu přinesli přispěvatelé. Změny ve vytváření webu a v kontrole dat se projeví po aktualizaci
-projektu (Claude ji nabídne sám).
-
-**Velké díky: Borda** za přípravu celého vydání – výběr příspěvků, jejich opravy a testy (#302).
-
-**Nové**
-- Kontrola dat (`kontrola.py`) upozorní na prohozené rodiče (jméno ženy na čísle otce a naopak), osobu zapsanou
-  dvakrát a předka, který by byl svým vlastním předkem. Strom a vějíř na webu jdou do 14. generace; vějíř se zvětší
-  jen tomu, kdo tak vzdálené předky má (díky ochaloup).
-- Mapa na webu ukazuje jen obce, kde osoba sama žila; kontrola vypíše všechny předky, kterým se obec určit nepodařilo
-  (díky tomas-novak). Kdo chce na mapě i fary křtů a sňatků, nastaví ve `web.json` `"mapa_fary": true` (díky svamberk).
-- Export webu je rychlý: po přidání jednoho rámečku se překreslí jen ten snímek, ne stovky velkých skenů (díky kukulich).
-- Tabulky generací na stránce Předci mají stejné sloupce, i na mobilu (díky tomaskuthan).
-- Hledání v Krameriu zřetelně označí neveřejná díla; jen veřejná ukáže s `--verejna` (díky dominikvoda, jirihajek a svamberk).
-- Trvalé odkazy na snímky AHMP v novém tvaru a převod starých odkazů nástrojem `ahmp_odkaz.py` (díky ondrajanak).
+## 0.11.1 (fork) – 8. 11. 2026
 
 **Opravy**
-- Odkaz na snímek ARON otevře správný snímek, ne první (#18, díky dplachetka a ondrajanak); `aron_img.py odkazy --opravit`
-  opraví starší odkazy v projektu.
-- Snímky na čtení a přepis se stahují v plném rozlišení (#119, díky AdamFiser); když nejde stáhnout celý sken, záloha
-  po dlaždicích zůstává poloviční, aby archiv nedostal 4× víc požadavků.
-- Roky „* asi 1700“ na webu už nevypadají jako přesný rok a „* asi 1633 – † 1716“ neztratí úmrtí (#297, díky mosladil).
-- Úmrtí „před 1740“ se na webu a ve vějíři ukáže celé, dřív z něj zbyl jen otazník (díky tomas-novak).
-- Když archiv zastaví stahování, neodejdou už ani dotazy, které zrovna čekaly ve frontě (díky tomas-novak a svamberk).
-- Kontrola hledá citlivé údaje i v hypotézách a deníku, které jdou také na web (díky tomas-novak).
-- Export GEDCOM nespadne na stromě, kde je stejný předek zapsaný pod dvěma čísly a druhé číslo nemá řádek
-  (díky pavelzbornik).
-- Zamčená verze Vite 8.3.8 proti kritické zranitelnosti (díky MichalTichy).
-- „Co hledáme“ ukáže štítek stavu i s datem v závorce („Otevřené (12. 11. 2026): …“) a nově také hypotézy.
+- Obsahuje opravy z 0.10.1: doplňující skilly zapisují sourozence a další manželství do `RODINA`
+  (ne do neexistujícího `MANZELSTVI`) a neodkazují na části, které projekt nemá.
+- Zadání nezávislého pohledu (`tools/audit.py`) kontrolovalo vedlejší nálezy v neexistujícím `MANZELSTVI`
+  a čtenář `rodokmen-ctenar` hledal hotové snímky v neexistujícím `pracovni/cache_*`. Teď `RODINA` / `SIDE`
+  a mezipaměť `tools/cache.py`.
 
-**Návody**
-- Těžké písmo může Claude dát přečíst i pomocníkovi na nejsilnějším modelu; jména a čísla ověřuje zvlášť (částečně #119).
+## 0.10.1 (fork) – 8. 11. 2026
 
+**Opravy**
+- Doplňující skilly (vedení čtenářů, vedlejší nálezy) radily zapisovat sourozence a další manželství do `SIDE`
+  a neexistujícího `MANZELSTVI`. Patří do `RODINA` (druhý partner jako `partner=[…]`), jinak je web neukáže.
+- Pokyny už neodkazují na věci, které projekt nemá: teploměr generací, stránku souvislostí rodů, `data/domy.json`,
+  `pracovni/cache_*` (mezipaměť je `tools/cache.py`) a přímý `curl` místo brzdy `tools/slusne.py`.
+- Nový test hlídá, že pokyny jmenují jen sbírky dat, které projekt má.
+
+## 0.11.0 (fork) – 8. 11. 2026
+
+**Nové**
+- Výzkum po kolech: plán → čtenáři → ověření → nezávislý pohled → rozhodnutí, jak dál (skill `rodokmen-orchestrace`).
+  Bez uživatele nejvýš 3 kola za sebou, pak Claude shrne výsledky a zeptá se, jestli pokračovat.
+- Čtenář matrik `rodokmen-ctenar` běží vždy na levnějším modelu (Claude Sonnet). Hledá a čte, výsledky ukládá
+  jen do `pracovni/`. Co najde, ověří hlavní model na snímku a teprve pak to zapíše. Nový projekt ho má
+  v `.claude/agents/`, starší ho dostane aktualizací projektu.
+- Nezávislý pohled z Codexu (`tools/audit.py`): po každém kole Codex zkontroluje zápisy proti výřezům a podívá se
+  na výsledky z jiné strany – jiné výklady, co se přehlíží a kde ještě hledat (smí vyhledávat na webu).
+  Na archivy nechodí a nic nemění. Rozhodne, jak dál (pokračovat, opravit, přečíst znovu, změnit postup, zeptat se),
+  a vypíše spotřebu tokenů. Nahrazuje ruční kopírování zpráv do ChatGPT; čerpá z limitů ChatGPT, ne z kreditů Claude.
+  Bez Codexu připraví zadání pro pomocníka s čistým kontextem.
 ## 0.12.3 – 9. 12. 2026
 
 **Nové**
@@ -343,6 +292,18 @@ Děkuji všem za podrobné poznámky z praxe a za hotové návrhy oprav.
   s chybou 403 je blokace, ne pomalé načítání – Claude přestane a řekne to (#147).
 
 Děkuji všem za rychlá hlášení e-mailem i na GitHubu.
+
+## 0.10.0 (fork) – 7. 11. 2026
+
+**Nové**
+- Sčítací hárky 1930 ze Slovakiany (Slovensko): `slovakiana.py hledat "Obec"` vypíše všechny hárky obce podle čísla domu
+  a uloží index s odkazy do prohlížeče. `slovakiana.py stahni` stáhne obě strany vybraných hárků (nejvýš 10 najednou).
+- Nástroje pro SOA Litoměřice, židovské matriky Národního archivu a další genealogické a válečné databáze.
+  MZA Brno: `mza.py hledat` a `puvodce` najdou knihy, snímky se dál čtou v prohlížeči.
+- Navigace v Matricule a kontrola dostupnosti archivních nástrojů pomocí `smoke_test.py`.
+- Výřezy Zoomify stahují jen potřebné dlaždice; Python nástroje používají společnou brzdu proti přetížení archivů.
+- Brzda dodržuje pauzu, o kterou archiv žádá v hlavičce Retry-After, a když archiv hlásí, že dotazy docházejí
+  (RateLimit-Remaining), počká na obnovení limitu.
 
 ## 0.9.1 – 6. 11. 2026
 

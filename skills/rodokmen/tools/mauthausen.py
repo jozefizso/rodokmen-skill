@@ -3,13 +3,14 @@
 
 Použití (z kořene projektu):
   mauthausen.py hledat "text" [--stran N]
-        -> příjmení nebo jméno (i „Ivan Novak“; rok v dotazu nic nenajde); N stran po 25 osobách (výchozí 2).
+        -> příjmení nebo jméno (i „Novak 1905“); N stran po 20 osobách (výchozí 2).
            Výpis: jméno | roky | narozen (místo) | zemřel (místo) | odkaz na stránku osoby (s fotkami a životopisem, je-li)
-Jen osoby, které v táboře zemřely; přeživší tu nejsou (hledej v Arolsenu, `portaly.md`). Jména bývají v místním tvaru (Novak, Nowak).
+Jen osoby, které v táboře zemřely; přeživší tu nejsou (hledej v `arolsen.py`). Jména bývají v místním tvaru (Novak, Nowak).
 Údaje o obětech jsou citlivé – na web jen se souhlasem rodiny (soukromi.md).
 """
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__))); import slusne  # shared archive rate limiter
+
 import html, re, sys, time, urllib.parse, urllib.request
-import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__))); import slusne  # noqa: E402 – brzda proti zablokování archivem (společný limit dotazů, tools/slusne.py)
 for _s in (sys.stdout, sys.stderr):   # UTF-8 výstup i na Windows bez -X utf8 (cp1250 neumí třeba „→“)
     if hasattr(_s, "reconfigure"):
         _s.reconfigure(encoding="utf-8", errors="replace")
@@ -29,7 +30,7 @@ def get(url):
             if getattr(e, "code", 0) in (403, 404):
                 break
             time.sleep(2 * (attempt + 1))
-    sys.exit(f"Portál neodpověděl ({type(err).__name__}: {str(err)[:100]}). Zkus to později.")
+    raise err
 
 
 def text(s):
@@ -41,7 +42,7 @@ def hledat(dotaz, stran):
     n, videno, celkem = 0, set(), None
     for p in range(1, stran + 1):
         page = get(f"{BASE}?txtFullSearch={q}&L=0&id=5&page={p}&count=20")   # strany portálu jsou číslované od 1
-        celkem = celkem or re.search(r'(\d[\d.\s\xa0]*) Personen', page)   # počet bereme z první stránky, která ho má
+        celkem = re.search(r'([\d.\s\xa0]+) Personen', page)
         osoby = re.findall(r'<div class="entry">.*?<h1><a href="([^"]+)">(.*?)</a></h1>\s*(?:<p class="subtext">(.*?)</p>)?', page, re.S)
         osoby = [o for o in osoby if o[0] not in videno]
         videno |= {o[0] for o in osoby}
@@ -59,7 +60,7 @@ def hledat(dotaz, stran):
     if n == 0:
         print("Nic nenalezeno (zkus jiný pravopis nebo jen příjmení).", file=sys.stderr)
     elif celkem and n < int(re.sub(r"\D", "", celkem.group(1)) or 0):
-        print(f"… celkem {celkem.group(1).strip()} osob, zobrazeno {n}; zúžit jde křestním jménem, víc dá --stran", file=sys.stderr)
+        print(f"… celkem {celkem.group(1).strip()} osob, zobrazeno {n}; zúžit jde křestním jménem nebo rokem, víc dá --stran", file=sys.stderr)
 
 
 if __name__ == "__main__":

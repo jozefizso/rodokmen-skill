@@ -11,9 +11,8 @@ Použití:
   aron_img.py <apu_id> info          -> název svazku a počet snímků
   aron_img.py <apu_id> link <n>      -> trvalý odkaz na snímek n v prohlížeči ARON (pole "odkaz" v zaznamy.json)
   aron_img.py <apu_id> svazek        -> zapíše svazek do data/svazky.json (klíč = prvních 8 znaků apu_id)
-  aron_img.py odkazy [--opravit]     -> najde v data/ odkazy z dřívějšího `link`, které otevřou knihu na jiném snímku
-                                        (id souboru PUBLISHED u svazku s dlaždicemi); s --opravit je přepíše na id,
-                                        které dnes dává `link` (TILE)
+  aron_img.py odkazy [--opravit]     -> najde v data/ odkazy z dřívějšího `link`, které otevřou knihu na prvním
+                                        snímku (id souboru PUBLISHED); s --opravit je přepíše na správný snímek (TILE)
 
 Popis svazků se ukládá do pracovni/.cache_aron/<apu_id>.json (ve složce projektu).
 """
@@ -37,7 +36,7 @@ def magick():
          or (os.name != "nt" and shutil.which("convert")))   # ImageMagick 6 bez magick; na Windows je convert.exe jiný program
     if not m:
         sys.exit("Chybí ImageMagick (příkaz magick). Nainstaluj ho (macOS: brew install imagemagick, "
-                 "Windows: winget install ImageMagick.ImageMagick a restart Claude Code) a spusť nástroj znovu.")
+                 "Windows: winget install ImageMagick.ImageMagick a restartuj agenta) a spusť nástroj znovu.")
     return m
 
 
@@ -191,6 +190,49 @@ def chyba_archivu(e):
     if isinstance(e, urllib.error.HTTPError):
         sys.exit(f"ARON vrátil chybu HTTP {e.code} – chyba na straně archivu, zkus to později.")
     sys.exit(f"ARON neodpovídá ({duvod}) – zkus to později.")
+ODKAZ = re.compile(r"aron\.vychodoceskearchivy\.cz/apu/([0-9a-f-]{36})/dao/([0-9a-f-]{36})/file/([0-9a-f-]{36})")
+
+
+def oprav_odkazy(opravit):
+    """Odkazy na snímek v data/*.json a data/*.md s id souboru PUBLISHED (dřívější `link`) otevřou knihu na prvním
+    snímku. Nahradí to id za id souboru TILE téhož snímku; zbytek souborů zůstane beze změny."""
+    soubory = sorted(glob.glob(os.path.join(ROOT, "data", "*.json")) + glob.glob(os.path.join(ROOT, "data", "*.md")))
+    texty = {}
+    for p in soubory:
+        with open(p, encoding="utf-8", newline="") as f:   # newline="": konce řádků zůstanou, jak jsou
+            texty[p] = f.read()
+    nahrady, nezname, dobre = {}, [], 0
+    for apu, dao_id, file_id in sorted({m.groups() for t in texty.values() for m in ODKAZ.finditer(t)}):
+        dao = next((d for d in volume(apu).get("digitalObjects", []) if d["id"] == dao_id), {})
+        f = next((f for f in dao.get("files", []) if f["id"] == file_id), None)
+        tile = f and next((t for t in dao["files"] if t["type"] == "TILE" and t["order"] == f["order"]), None)
+        if f and f["type"] == "TILE":
+            dobre += 1
+        elif tile:
+            nahrady[file_id] = tile["id"]
+        else:
+            nezname.append(f"…/apu/{apu}/dao/{dao_id}/file/{file_id}")
+    zmenene = {}
+    for p, t in texty.items():
+        nove = t
+        for stare, tile_id in nahrady.items():
+            nove = nove.replace(stare, tile_id)
+        if nove != t:
+            zmenene[p] = (nove, sum(t.count(stare) for stare in nahrady))
+    print(f"odkazy na snímky ARON: {dobre + len(nahrady) + len(nezname)} různých, správně {dobre}, "
+          f"na první snímek {len(nahrady)}" + (f", nenalezeno ve svazku {len(nezname)}" if nezname else ""))
+    for p, (_, kolik) in zmenene.items():
+        print(f"  {os.path.relpath(p, ROOT)}: {kolik}× {'opraveno' if opravit else 'k opravě'}")
+    for o in nezname:
+        print("  nenalezeno:", o)
+    if opravit:
+        for p, (nove, _) in zmenene.items():
+            with open(p, "w", encoding="utf-8", newline="") as f:
+                f.write(nove)
+        if zmenene:
+            print("Hotovo. Web: cd web && npm run data && npm run build")
+    elif nahrady:
+        print("Opravíš je: python3 -I tools/aron_img.py odkazy --opravit")
 
 
 ODKAZ = re.compile(r"aron\.vychodoceskearchivy\.cz/apu/([0-9a-f-]{36})/dao/([0-9a-f-]{36})/file/([0-9a-f-]{36})")
@@ -267,9 +309,7 @@ def oprav_odkazy(opravit):
 
 if __name__ == "__main__":
     if sys.argv[1:2] == ["odkazy"]:
-        if sys.argv[2:] not in ([], ["--opravit"]):
-            sys.exit("Použití: aron_img.py odkazy [--opravit]")
-        oprav_odkazy(sys.argv[2:] == ["--opravit"])
+        oprav_odkazy("--opravit" in sys.argv[2:])
         sys.exit(0)
     if len(sys.argv) < 3 or sys.argv[1] in ("-h", "--help"):
         sys.exit(__doc__)
@@ -303,12 +343,11 @@ if __name__ == "__main__":
     if sys.argv[2] == "link":
         n = int(sys.argv[3])
         dao = (vol.get("digitalObjects") or [{}])[0]
-        # Prohlížeč ARON otevírá snímek podle ID souboru TILE, jinak PUBLISHED, jinak THUMBNAIL (stažení JPG
-        # bere PUBLISHED); s ID souboru PUBLISHED by odkaz u svazků s dlaždicemi otevřel jiný snímek.
-        soubor = soubor_snimku(dao, n)
-        if soubor is None:
+        # prohlížeč ARON pozná snímek podle id souboru TILE; s id souboru PUBLISHED otevře knihu vždy na prvním snímku
+        tile = [f for f in dao.get("files", []) if f["type"] == "TILE" and f["order"] == n]
+        if not tile:
             bez_snimku(vol, tiles, n)
-        print(f"https://aron.vychodoceskearchivy.cz/apu/{apu}/dao/{dao['id']}/file/{soubor['id']}")
+        print(f"https://aron.vychodoceskearchivy.cz/apu/{apu}/dao/{dao['id']}/file/{tile[0]['id']}")
         sys.exit(0)
     n = int(sys.argv[2])
     lo_zadano = len(sys.argv) > 3
