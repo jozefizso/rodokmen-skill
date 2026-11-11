@@ -6,6 +6,7 @@ Použití (z kořene projektu):
   python3 -I tools/ged_import.py dokumenty/strom.ged "Jméno Příjmení" -> předci této osoby s Kekulého čísly
                                                                         (1 = ona, 2 = otec, 3 = matka…), všechny
                                                                         události, poznámky a FRONTA ZÁPISŮ k vyhledání
+  Při shodných jménech spusť výpis osob bez jména a jako kořen zadej jejich GEDCOM ID (např. @I42@).
   … "Jméno Příjmení" --osoby   -> totéž jako kostra pro data/osoby.py (stav "fam", ke kontrole a doplnění);
                                  u každé osoby i ged="@I…@" a uid (_UID) – vazba na tento strom pro pozdější
                                  sloučení s MyHeritage (ged_export.py)
@@ -13,6 +14,8 @@ Použití (z kořene projektu):
                               -> doplní vazbu do existujícího data/osoby.py (projekt, který strom importoval dřív):
                                  projde strom od výchozí osoby, stejné Kekulé číslo = stejná osoba, ověří jméno
                                  a rok narození; vypíše shody a neshody. S --zapsat shody zapíše (zapis.py ged).
+
+Výpis je podklad k ručnímu převzetí, osoby do projektu nepřidává. Počet osob ve vstupním souboru proto není počet nových osob.
 
 Fronta zápisů: u každého předka nejmladší známá událost s místem (úmrtí, pak sňatek, pak narození) –
 úmrtní a oddací zápisy uvádějí datum a místo narození i rodiče, proto se hledá od nejmladšího zápisu.
