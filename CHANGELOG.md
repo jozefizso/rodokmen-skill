@@ -6,6 +6,32 @@ dá v repozitáři **Watch → Custom → Releases**.
 
 Projekt založený starší verzí Claude sám nabídne aktualizovat (pozná to podle souboru `VERZE`).
 
+## 0.11.7 – 29. 11. 2026
+
+Změny forku přeskládané na nejnovější upstream (0.11.1 od sarsonj). Vše z forku zůstává a přibývá vše z upstreamu 0.11.0
+a 0.11.1. Upstream má vlastní verze 0.11.0 a 0.11.1, proto se stejně číslované starší verze forku v historii změn
+jmenují „0.11.0 (fork)“ a „0.11.1 (fork)“.
+
+**Nové**
+- Z upstreamu 0.11.0: export rodokmenu do GEDCOM (`tools/ged_export.py`) i sloučení s vlastním stromem na MyHeritage
+  (#246, #247), `cache.py z-chromu` pro celý snímek ZA Opava a AHMP z mezipaměti Chromu.
+- Z upstreamu 0.11.1: `folio.py` odhadne číslo snímku pro hledané folio nebo stranu ze 2–3 známých dvojic.
+- `ged_import.py` umí obojí: kořen zadaný GEDCOM ID při shodných jménech (z forku) i vazbu na importovaný strom
+  přes `--ged-id` (z upstreamu).
+
+**Opravy**
+- Z upstreamu: brzda nezastaví Českou digitální knihovnu kvůli 403, `ahmp_scan.py` a `ahmp_search.sh` po sobě mažou
+  dočasné složky (#220), `vyrez.py` nepřepíše vlastní vstup, `mista.py` zvládne výpadek geokodéru a umí `--souradnice`,
+  opravy `napady.py`, hlídače (`python3.11`) a `policie_prihlasky.py`.
+
+**Návody**
+- Z upstreamu: ZA Opava a od 1. 12. 2026 i AHMP Praha jen v Claude in Chrome, protože Playwright ochrana proti robotům
+  už nepustí. Claude uživateli řekne podmínky archivu a nechá rozhodnout jeho, jinak hledá na FamilySearch.
+- `rodokmen-orchestrace` podle toho ZA Opava a AHMP Praha čtenářům nedává. Snímky v Chromu čte hlavní model,
+  limity pro SOA Praha zůstávají stejné.
+- V Cursoru Claude u ZA Opava zkusí prohlížeč agenta, a když ověření neprojde, snímky pošle uživatel.
+- Seznam archivů v postupu hledání (`SKILL.md`) u AHMP uvádí, že `ahmp_search.sh` funguje jen do 30. 11. 2026.
+
 ## 0.11.6 – 17. 11. 2026
 
 Změny forku přeskládané na nejnovější upstream (0.10.2 od sarsonj). Vše z forku zůstává a přibývá vše z upstreamu 0.10.2.
