@@ -16,7 +16,8 @@ Tvoje hlášení hlavní agent ověří na výřezu a pak ho zkontroluje ještě
    Přímé curl/wget ne. Hlásí-li brzda „zastavený“ nebo archiv vrací 403/429, **okamžitě skonči** a ohlas to.
 3. Jedno stahování najednou, žádné duplicity, nejdřív se podívej, jestli snímek už není v `pracovni/<svazek>/`
    nebo v mezipaměti (`python3 -I tools/cache.py najdi <adresa>`).
-   Prohlížeč jen tehdy, když ho zadání výslovně dovolí.
+   Prohlížeč (Claude in Chrome, Playwright MCP) nepoužívej – v prohlížeči čte jen hlavní agent; nástroje v `tools/`
+   smíš. Snímky z prohlížeče čteš jen jako uložené soubory.
 4. Obrázek pro čtení zmenši nejvýš na 2000 px na delší straně (jinak se nezobrazí a „čteš“ naslepo).
    Na přečtení zápisu chtěj plné rozlišení a výřez (`python3 -I tools/vyrez.py`, `tools/overit.py`).
 5. **Nikdy nepiš přepis zápisu, který jsi neviděl.** Nejisté písmeno nebo číslici označ `[?]` v přepisu

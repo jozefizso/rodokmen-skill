@@ -6,6 +6,27 @@ dá v repozitáři **Watch → Custom → Releases**.
 
 Projekt založený starší verzí Claude sám nabídne aktualizovat (pozná to podle souboru `VERZE`).
 
+## 0.12.4 – 11. 12. 2026
+
+Změny forku přeskládané na nejnovější upstream (0.12.3 od sarsonj). Vše z forku zůstává a přibývá vše z upstreamu
+0.12.0–0.12.3.
+
+**Nové**
+- Z upstreamu 0.12.0: web s přihlášením i na běžném hostingu s Apache (`npm run pripravit-apache`), hlídač sítě
+  zamítne i čtení webu archivu přes WebFetch – i u Slovakiany, kterou přidal fork (pozná ji z brzdy).
+- Z upstreamu 0.12.1: jednotný tvar faktů s čárkou (`× 1919 Holice, Josefa Pokorná`, `† 1850 Holice, příčina: cholera`),
+  `kontrola.py` vypíše starší zápisy bez čárky s navrženou opravou. Statistiky webu z forku nový tvar čtou.
+- Z upstreamu 0.12.3: gruntovní knihy a urbáře Porta fontium v `portafontium.py`.
+
+**Opravy**
+- Z upstreamu: export GEDCOM bez jmen v místech a bez hádání, brzda a `npm run overit` na Windows (#254).
+
+**Návody**
+- Z upstreamu: v prohlížeči aspoň 10 s mezi stránkami archivu výslovným krokem čekání, MZA jen 10–15 snímků denně,
+  po blokaci nikdy jiná síť ani VPN, SOA Třeboň (#258), postup, když se zápis nedaří přečíst (částečně #119).
+- Podle toho čtenáři (`rodokmen-ctenar`) prohlížeč nepoužívají vůbec a `rodokmen-orchestrace` jim nedává SOA Praha
+  ani MZA – snímky v prohlížeči čte hlavní model. U MZA orchestrace počítá s limitem 10–15 snímků denně.
+
 ## 0.11.7 – 29. 11. 2026
 
 Změny forku přeskládané na nejnovější upstream (0.11.1 od sarsonj). Vše z forku zůstává a přibývá vše z upstreamu 0.11.0

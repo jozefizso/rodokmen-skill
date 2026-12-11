@@ -78,8 +78,8 @@ vypíše a uloží (`tokeny`). Kdyby byl drahý, stačí audit každé druhé ko
 ## Limity serverů
 - ARON vydrží asi 6–8 souběžných stahování celkem. Víc (20–40 procesů) ho zahltí a snímek pak trvá desítky minut. Stav ověř přes brzdu: `python3 -I tools/slusne.py stav` a `python3 -I tools/smoke_test.py aron`; běžící stahování podle procesů `aron_img`.
 - ZA Opava a od 1. 12. 2026 i AHMP Praha (nový katalog digi.ahmp.cz) jdou jen v Claude in Chrome v uživatelově prohlížeči, Playwright ochrana proti robotům nepustí. Podmínky archivu a výklad správce skillu řekni uživateli a nech rozhodnout jeho (`reference/portaly.md`). Čtenářům tyto archivy nedávej: snímky v Chromu čte hlavní model jeden po druhém, ZA Opava asi 50 snímků denně. Když uživatel nesouhlasí, hledej na FamilySearch, nebo snímky otevře a pošle uživatel.
-- SOA Praha (eBadatelna) pouští jen prohlížeč tempem člověka. Čtenáři ji dávej jen s výslovně povoleným prohlížečem a s limitem v zadání.
-- Acta Publica (MZA Brno) nelze stahovat přes curl (HTTP 426). Čte se jen v prohlížeči; hromadné stahování dlaždic skriptem je považováno za obcházení ochrany – nedělat.
+- SOA Praha (eBadatelna) pouští jen prohlížeč tempem člověka (aspoň 10 s mezi stránkami, výslovným krokem čekání). Čtenářům ji nedávej – žádní pomocníci v prohlížeči (`SKILL.md`, Šetrně k archivům); snímky čte hlavní model, nebo je uživatel uloží a čtenář pak čte uložené soubory.
+- Acta Publica (MZA Brno) nelze stahovat přes curl (HTTP 426). Čte se jen v prohlížeči; hromadné stahování dlaždic skriptem je považováno za obcházení ochrany – nedělat. Limit je jen 10–15 snímků denně na IP adresu (tempo 15 s): snímky vyber s uživatelem předem a čte je hlavní model, ne čtenáři. Po blokaci pauza aspoň den, nikdy jiná síť ani VPN (`reference/portaly.md`).
 
 ## Zápis nálezu (pořadí)
 výřez `vyrez.py` → rámeček `ramecek.py` → JSON záznamu a přepisu → `zapis.py` → osoby v `osoby.py` (i prarodiče jako nové Kekulé čísla) → `kontrola.py` → `npm run data` → deník (`research_log.md`) a vedlejší nálezy (`vedlejsi_nalezy.md`).
