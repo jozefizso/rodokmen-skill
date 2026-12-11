@@ -3,7 +3,7 @@
 web/src/data/statistiky.json. Volá ho tools/export_web.py na konci exportu; jde spustit i samostatně.
 
 Počítá se jen z faktů předků (pole `facts`), boční příbuzní se nepočítají:
-  narození „* 12. 3. 1873 Obec čp. 5“, úmrtí „† 14. 5. 1902“, sňatek „× 28. 1. 1897 Obec Jméno“,
+  narození „* 12. 3. 1873 Obec čp. 5“, úmrtí „† 14. 5. 1902“, sňatek „× 28. 1. 1897 Obec, Jméno Partnera“ (doplněk za čárkou),
   věk „(24 let při sňatku)“, povolání podle klíčových slov, církve podle slov „církev, vyznání“.
 """
 import json, os, re, sys
