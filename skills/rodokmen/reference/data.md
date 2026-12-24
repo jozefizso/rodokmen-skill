@@ -27,7 +27,7 @@ P = {
 }
 ```
 - `n` jméno (ženy rodným příjmením), `y` roky pro přehledy (`"* 1895"`, `"1890–1944"`, `"asi 1720–1785"`, `"1680 – před 1740"`,
-  `"† 1940"` když známe jen úmrtí; nic nevíme → `""`).
+  `"† 1940"` když známe jen úmrtí; jen odhad narození `"* asi 1700"`; nic nevíme → `""`). Odhad („asi“) se na webu ukáže jako ≈.
 - `zap` (volitelné) – tvary jména, jak stojí v zápisech: `zap=["Catharina Nowakin", "Kateřina Nováková"]`.
   Na stránce osoby se ukážou jako „V zápisech zapsána jako …“; s `"puvodni_jmena": true` ve `web.json` se jimi osoba
   i jmenuje (web, vějíř, mapa domů, statistiky). Adresa stránky zůstává podle `n`.
@@ -80,9 +80,8 @@ P = {
 - `druh`: N, O, Z, I (index/rejstřík), S (sčítání – jeden zápis na sčítací arch, klíč v `r` všech členů domácnosti;
   vzor přepisu v `scitani.md`), J (jiný pramen).
 - `datum` jako v češtině („14. 2. 1890“, „3/1867“, „1797“) – web podle něj řadí.
-- `shrnuti` je stručný obsahový souhrn, ne doslovný přepis. Při předání výzkumu bez originálního snímku nepřepisuj
-  souhrn jako `orig` v `prepisy.json` a nevyráběj výřez ani rámeček; chybějící podklady výslovně poznamenej.
-  `kontrola.py` má dál hlásit chybějící výřez nebo přepis.
+- `shrnuti` je souhrn, ne přepis. **Převzatý výzkum bez snímku:** souhrn nedávej do `orig` v `prepisy.json`, nevyráběj
+  výřez ani rámeček a poznamenej, že podklad chybí; `kontrola.py` ho má dál hlásit.
 
 ## `svazky.json`
 `{"1a0b2337": {"archiv": "SOA Zámrsk – Sbírka matrik…", "portal": "ARON", "svazek": "N Holice 1880–1900, sign. …",
@@ -176,10 +175,8 @@ v příbězích; potom spusť kontrolu a znovu vytvoř web.
   vypíše předky s čísly, všechny události a poznámky a **frontu zápisů** (nejmladší známá událost u každého předka,
   a jestli už je v archivu). `--osoby` dá kostru pro `osoby.py`. Poznámky ve stromu bývají plné rodinných historek –
   přečti je a vytěž do `udaje_od_rodiny.md`. Jméno nemusí být jedinečné: spusť nejprve výpis osob bez jména a kořen
-  vyber podle GEDCOM ID (např. `@I42@`), ne jen podle shody jména. Import je podklad k posouzení, ne automatické přidání:
-  počet osob ve vstupním stromu není počet nových osob projektu. Nedoloženou samostatnou rodinu automaticky nepřipojuj
-  do `P` ani `LINES`; jako `SIDE` ji veď jen jako výslovně označenou stopu u konkrétního možného příbuzného, jinak ji
-  ponech odděleně v deníku.
+  zadej jako GEDCOM ID (např. `@I42@`). Import je podklad k ručnímu převzetí, osoby do projektu nepřidává – počet osob
+  ve vstupním stromu není počet nových osob projektu.
 - **Vazba na původní strom** (pro pozdější sloučení s MyHeritage): kostra z `--osoby` má u každé osoby `ged="@I…@"`
   (ID ve stromu) a `uid` (`_UID`) – **nemaž je**, ani při úpravách osoby. Původní `.ged` nech v `dokumenty/` a do
   `data/STAV.md` zapiš jeho název a datum stažení. Projekt, který strom importoval dřív (bez `ged`):

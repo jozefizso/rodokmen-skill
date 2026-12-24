@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """Kramerius – fulltextové hledání v digitálních knihovnách (API v5): noviny, ročenky, adresáře, seznamy ztrát.
 
-Použití: kramerius.py 'SOLR_DOTAZ' [počet] [--server https://adresa]
+Použití (Usage): kramerius.py 'SOLR_DOTAZ' [počet] [--verejna] [--server https://adresa]
   např. kramerius.py 'text_ocr:"Jan Novák" AND datum_begin:[1860 TO 1920]'
+  Ukáže i neveřejná díla a označí je NEVEŘEJNÉ: úryvek je cenná stopa, ale celý text strany server nevydá (HTTP 403) –
+  uživatel ho otevře v knihovně nebo se čtenářským účtem. --verejna: jen veřejná díla.
   Výchozí server je Národní knihovna (kramerius5.nkp.cz). `--server` zkusí jinou knihovnu se stejným rozhraním v5
   (např. Digitální studovnu Ministerstva obrany – seznamy ztrát 1914–1918; z prostředí skillu byla nedostupná, takže NEVYZKOUŠENO).
   Knihovny s rozhraním v7 (adresa …/search/api/client/v7.0) tento nástroj neumí.
@@ -28,13 +30,15 @@ if (s.scheme != "https" or s.username or s.password or s.port not in (None, 443)
         or not re.fullmatch(r"[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+", s.hostname or "")   # jen jména s tečkou (ne localhost)
         or re.fullmatch(r"[0-9.]+", s.hostname or "")):                               # ani IP adresy (interní sítě)
     sys.exit("--server musí být adresa knihovny s https:// a doménovým jménem (např. https://kramerius5.nkp.cz).")
-if not a:
+verejna = "--verejna" in a
+a = [x for x in a if x != "--verejna"]
+if not a or len(a) > 2 or any(x.startswith("--") for x in a):   # překlep ve volbě nesmí tiše hledat jinak
     sys.exit(__doc__)
 q = a[0]
 rows = a[1] if len(a) > 1 else "30"
 if not (rows.isascii() and rows.isdigit()) or not 1 <= int(rows) <= 200:
     sys.exit("Počet výsledků musí být číslo 1–200.")
-p = {"q": f"({q}) AND fedora.model:page",   # závorky: jinak by „A OR B“ vrátilo i jiné typy dokumentů než stránky
+p = {"q": f"({q}) AND fedora.model:page" + (" AND dostupnost:public" if verejna else ""),   # závorky: jinak by „A OR B“ vrátilo i jiné typy dokumentů než stránky
       "fl": "PID,root_title,root_pid,datum_str,details,dostupnost", "rows": rows, "wt": "json",
      "hl": "true", "hl.fl": "text_ocr", "hl.fragsize": "250"}
 u = server + "/search/api/v5.0/search?" + urllib.parse.urlencode(p)
@@ -49,6 +53,7 @@ except (KeyError, TypeError):
 print("found", pocet)
 for x in dokumenty:
     h = " | ".join(hl.get(x["PID"], {}).get("text_ocr", []))[:400].replace("\n", " ")
-    print("-", x.get("datum_str"), "|", str(x.get("root_title"))[:60], "|", x.get("details"), "|", x["PID"], "|", x.get("dostupnost"))
+    print("-", x.get("datum_str"), "|", str(x.get("root_title"))[:60], "|", x.get("details"), "|", x["PID"], "|",
+          "public" if x.get("dostupnost") == "public" else f"NEVEŘEJNÉ ({x.get('dostupnost')})")
     if h:
         print("   ", h)

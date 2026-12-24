@@ -1,27 +1,27 @@
 #!/usr/bin/env python3
-"""Encyklopedie dějin města Brna (encyklopedie.brna.cz, Archiv města Brna) bez prohlížeče.
+"""Encyklopedie dějin města Brna (encyklopedie.brna.cz; Masarykova univerzita a Muzeum města Brna) bez prohlížeče.
 
 Osobnosti (s rodištěm, bydlišti – i čísla domů –, povoláním, hrobem a rodinou), ulice, objekty, spolky, školy a lokality.
 
 Použití (z kořene projektu):
   brno_encyklopedie.py hledat "text"
         -> až ~30 nejlepších zásahů fulltextu (jméno, ulice, povolání, hřbitov…): typ | název | úryvek | odkaz.
-           Portál vrací jen první stránku; chceš-li zúžit, přidej slova („Novák klempíř Králova“) nebo zadej přesnější jméno.
+           Portál vrací jen první stránku; chceš-li zúžit, přidej slovo („Bakala dirigent“) nebo zadej přesnější jméno; slov, která spolu v heslech nejsou, může být moc (nic nenajde) – zkus méně.
   brno_encyklopedie.py detail <odkaz|typ:id>
         -> celý text hesla (narození, úmrtí, bydliště, vzdělání, zaměstnání, hrob s číslem hrobu); typ:id např. osobnosti:15
 Užitečné u předků, kteří žili v Brně: bydliště s adresou, povolání a hrob na Ústředním hřbitově vedou k matrice, rodině a hrobovému místu.
 Heslo je tištěný životopis významné osoby, ne evidence obyvatel – běžní obyvatelé tu být nemusí. Zdroj cituj: „Encyklopedie dějin města Brna“.
 """
-import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__))); import slusne  # shared archive rate limiter
-
 import html, json, re, sys, time, urllib.parse, urllib.request
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__))); import slusne  # noqa: E402 – brzda proti zablokování archivem (společný limit dotazů, tools/slusne.py)
 for _s in (sys.stdout, sys.stderr):   # UTF-8 výstup i na Windows bez -X utf8 (cp1250 neumí třeba „→“)
     if hasattr(_s, "reconfigure"):
         _s.reconfigure(encoding="utf-8", errors="replace")
 
 BASE = "https://encyklopedie.brna.cz/home-mmb/"
 TYPY = {"profil-osobnosti": "osobnost", "profil-lokality": "lokalita", "profil-spolku": "spolek", "profil-ulice": "ulice",
-        "profil-objektu": "objekt", "profil-stavby": "stavba", "profil-skoly": "škola", "profil-udalosti": "událost"}
+        "profil-objektu": "objekt", "profil-stavby": "stavba", "profil-skoly": "škola", "profil-udalosti": "událost",
+        "profil-literatury": "literatura"}
 ZKR = {"osobnosti": "profil-osobnosti", "lokality": "profil-lokality", "spolku": "profil-spolku", "ulice": "profil-ulice",
        "objektu": "profil-objektu", "stavby": "profil-stavby", "skoly": "profil-skoly", "udalosti": "profil-udalosti"}
 
@@ -38,7 +38,7 @@ def get(url):
             if getattr(e, "code", 0) in (403, 404):
                 break
             time.sleep(2 * (attempt + 1))
-    raise err
+    sys.exit(f"Portál neodpověděl ({type(err).__name__}: {str(err)[:100]}). Zkus to později.")
 
 
 def text(s):
@@ -53,7 +53,7 @@ def hledat(dotaz):
         sys.exit("Portál vrátil neočekávanou odpověď (změnil se?). Hledej na encyklopedie.brna.cz v prohlížeči.")
     celkem = re.search(r"nalezeno (\d+)", h)
     n = 0
-    for acc, i, nazev, popis in re.findall(r'<a href="\?acc=([a-z-]+)&load=(\d+)#generator" title="[^"]*">([^<]+)</a>\s*<p>(.*?)</p>', h, re.S):
+    for acc, i, nazev, popis in re.findall(r'<a href="\?acc=([a-z-]+)&load=(\d+)(?:#generator)?" title="[^"]*">(.*?)</a>\s*<p>(.*?)</p>', h, re.S):
         popis = re.sub(r"\(\(([^|)]*)\|?[^)]*\)\)", r"\1", text(popis))   # značky odkazů ((Heslo|text)) -> Heslo
         popis = re.sub(r"\[\[([^\]]*)\]\]", r"\1", popis)
         print(f"{TYPY.get(acc, acc)} | {text(nazev)} | {popis[:200]} | {BASE}?acc={acc}&load={i}")

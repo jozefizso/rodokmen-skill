@@ -12,7 +12,7 @@ Cesta je ruční kopie složky `skills/rodokmen`.
 
 V chatu Cursor skill načte podle jména. Stačí napsat „rodokmen“ nebo jinou spouštěcí větu z `SKILL.md`.
 
-Nový projekt dostane `AGENTS.md` se stejným textem jako `CLAUDE.md`. Složku projektu pak otevřete
+Nový projekt dostane `AGENTS.md`, který odkazuje na pravidla v `CLAUDE.md`. Složku projektu pak otevřete
 v Cursoru i v Claude Code a oba navážou stejně.
 
 Cloud agent vezme skill z repozitáře, když leží v `.cursor/skills/` nebo `.agents/skills/`.

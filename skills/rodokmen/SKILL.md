@@ -19,8 +19,8 @@ V Cursoru je to osobní skill `~/.cursor/skills/rodokmen` (viz `reference/cursor
 při načtení skillu nebo `realpath skill://rodokmen`.
 Najdeš v ní `tools/` (nástroje), `template/` (šablona projektu a webu) a `reference/` (podrobné návody – čti je, až je potřebuješ):
 `instalace.md` (příprava počítače, Windows), `matriky.md` (čtení matrik, pasti), `portaly.md` (archivy), `metodika.md`
-(spojování záznamů, ztotožnění, mrtvé body, prameny mimo ČR), `data.md` (formát dat, import stromu), `pribehy.md`,
-`web.md`, `soukromi.md`, `cursor.md` (Cursor, Codex, OMP).
+(spojování záznamů, ztotožnění, mrtvé body, prameny mimo ČR), `scitani.md` (sčítání lidu 1857–1921), `data.md`
+(formát dat, import stromu), `pribehy.md`, `web.md`, `soukromi.md`, `cursor.md` (Cursor, Codex, OMP).
 
 ## Jak mluvit s uživatelem
 - **Česky, stručně, lidsky.** Žádný žargon bez vysvětlení (Kekulé, N/O/Z, apu…). Místo „commitnu“ řekni „uložím“.
@@ -46,8 +46,8 @@ Najdeš v ní `tools/` (nástroje), `template/` (šablona projektu a webu) a `re
      podle `reference/web.md` → Aktualizace staršího projektu. Odmítne-li, připomeň to až příště. Po aktualizaci ať
      uživatel restartuje agenta (změny v `.claude/settings.json` se jinak nemusí projevit). Hlásí-li výpis
      „Hlídač sítě: vypnutý“, zeptej se, jestli ho zapnout (`--hlidac`, vysvětlení v `reference/instalace.md`).
-     Po aktualizaci spusť `python3 -I tools/aron_img.py odkazy`: odkazy na ARON z dřívějších verzí otevírají knihu
-     na prvním snímku – opraví je `… odkazy --opravit`.
+     Po aktualizaci spusť `python3 -I tools/aron_img.py odkazy`: odkazy na ARON z dřívějších verzí otevírají knihu na
+     jiném snímku – opraví je `… odkazy --opravit`.
    - Hlídač sítě kontrolu zamítne (starší projekt) → spusť ji přes brzdu: `python3 -I tools/slusne.py SKILL_DIR/tools/verze.py <složka projektu>`.
 2. Projekt ještě není → **Fáze 0**.
 
@@ -63,10 +63,9 @@ Cíl: znát co nejvíc o 3–4 generacích nazpět, než sáhneš do matrik.
 - Ptej se postupně (ne dotazníkem naráz): výchozí osoba (pro koho rodokmen je – on sám, partner, dítě?), rodiče,
   prarodiče, pradědečci: **jména, rodná příjmení žen, roky a místa narození, sňatky, úmrtí (a kde jsou pohřbeni), řemesla, domy (čísla popisná!)**.
 - Požádej o dokumenty: rodné a oddací listy, domovské listy, parte, fotky (i náhrobků), rodinné kroniky, paměti, staré dopisy,
-  výpisy z MyHeritage/Geni od příbuzných. Originály ukládej lokálně do `dokumenty/originaly/` (je ignorované gitem),
-  pracovní převody do `pracovni/`; na web patří jen samostatně schválené výřezy. Přečti dokumenty celé (PDF/fotky) a vytěž.
-  Soubor `.doc` nejdřív zkontroluj lokálně: pokud začíná RTF hlavičkou `{\rtf`, otevři nebo převeď ho ve Wordu či
-  LibreOffice. Nepoužívej online převodníky a originál ani pracovní převod neposílej na web.
+  výpisy z MyHeritage/Geni od příbuzných. Originály dej do `dokumenty/originaly/` (git je
+  přeskočí, uživatel ať je zálohuje jinak; ve starším projektu doplň řádek do `.gitignore`). Přečti je celé (PDF/fotky)
+  a vytěž. Starý `.doc` převeď místně (Word, LibreOffice), nikdy online. Na web jen schválené výřezy.
 - Doporuč zeptat se nejstarších žijících příbuzných – teď, dokud to jde. Nabídni seznam otázek.
 - **Příbuzenství ber doslova, jak ho rodina řekla** („pradědeček babičky“ ≠ „otec babičky“) – nikdy ho neopravuj podle
   toho, co se ti hodí do dat. Při nejasnosti se zeptej. Ztotožnění jen podle křestního jména veď jako `prob` s poznámkou.
@@ -95,20 +94,22 @@ Základní smyčka pro každou osobu:
    úmrtí nebo sňatek. Není-li nejmladší událost online, začni nejmladším svazkem, který online je (křty sourozenců,
    sňatek rodičů, rejstříky), a chybějící zápis dej do `archivni_dotazy.md`.
 2. **Ověř přístupnost**: matriky jsou v archivu až po uplynutí lhůty od *posledního* zápisu ve svazku (narození 100 let,
-   sňatky 75, úmrtí 30; `matriky.md` → Lhůty). Mladší údaje jsou na matričním úřadě – zápis starší lhůty tam
-   dostane kdokoli, mladší jen rodina (`matriky.md` → Lhůty); zapiš do `data/archivni_dotazy.md`.
-3. **Najdi svazek**: podle obce → farnost → archiv. ARON: `python3 -I tools/aron_search.py "Obec"`, SOA Plzeň:
-   `python3 -I tools/portafontium.py obec "Obec"`, SOA Litoměřice: `tools/litomerice.py`, židovské matriky (Národní
-   archiv): `tools/vademecum.py`, Brno – osobnosti, ulice, hroby: `tools/brno_encyklopedie.py`, Rakousko/Vídeň:
-   `tools/matricula.py` (seznamy) + `tools/matricula_snimek.js` (snímek přes Playwright), Slovensko – sčítací hárky
-   1930 (kdo bydlel v domě): `tools/slovakiana.py`, Slovensko – hroby (datum úmrtí, rodné příjmení, kdo leží
-   ve stejném hrobě): virtualnycintorin.sk podle `reference/portaly.md`, vězni a oběti 2. sv. války: `tools/vezni.py`, `tools/arolsen.py`,
-   `tools/mauthausen.py`, `tools/obeti.py`, Praha: `tools/ahmp_search.sh` (do 30. 11. 2026, pak prohlížeč); SOA Praha, MZA Brno (knihy najde
-   `tools/mza.py hledat`) a SOA Třeboň jen v prohlížeči, ostatní v `reference/portaly.md`. Sňatek hledej nejdřív
-   ve farnosti nevěsty. Je-li ke svazku rejstřík, začni jím.
-   Nástroj najednou přestal fungovat? Portál se nejspíš změnil: `python3 -I tools/smoke_test.py <nástroj>` řekne,
-   jestli je to výpadek (NEDOSTUPNÉ), nebo změna stránky (CHYBA) – pak to zapiš do `poznamky_pro_skill.md`
-   a řiď se obecným postupem v `portaly.md`.
+   sňatky i úmrtí 75; `matriky.md` → Lhůty). Mladší údaje jsou na matričním úřadě – zápis starší lhůty tam
+   dostane kdokoli, mladší jen rodina (`matriky.md` → Lhůty); zapiš do `data/archivni_dotazy.md`. Narození
+   po ~1910 a celou domácnost často ukáže sčítání lidu 1921 – znáš-li obec a dům, zkus ho dřív (`reference/scitani.md`).
+3. **Zjisti, kde se ves tehdy zapisovala, a najdi svazek.** Ves mívá v různých dobách různé fary (mateřská fara do 1784,
+   nové fary v 19. století) a po přefaření se může roky zapisovat ještě ve staré. Začni `python3 -I tools/fary.py hledej
+   <ves>` (společný přehled všech projektů; „PŘEKRYV“ = hledej v obou farách). Když tam ves nebo období chybí, hledej
+   v katalogu archivu podle **vsi**, ne podle fary, a projdi **všechny stránky výsledků** (MZA: `fary.py mza <ves>`);
+   jinak web (Wikipedie, stránky obce) a zjištění zapiš `fary.py zapis` (`data.md`). Když se zápis dvakrát nenajde, vrať se
+   k otázce, kde jinde se ves mohla zapisovat, a nepouštěj další kolo listování.
+   Katalogy: ARON `python3 -I tools/aron_search.py "Obec"`, SOA Plzeň `python3 -I tools/portafontium.py obec "Obec"`, SOA
+   Litoměřice `tools/litomerice.py`, židovské matriky `tools/zayt.py` a `tools/vademecum.py`, Rakousko `tools/matricula.py`,
+   Slovensko 1930 `tools/slovakiana.py`, oběti 2. sv. války `tools/vezni.py` (a `portaly.md` → Oběti); Praha, ZA Opava,
+   SOA Praha, SOA Třeboň a MZA Brno (knihy najde `tools/mza.py hledat`) jen v prohlížeči, ostatní
+   v `reference/portaly.md`. Sňatek hledej nejdřív ve farnosti nevěsty. Je-li ke svazku rejstřík, začni jím.
+   Nástroj najednou přestal fungovat? `python3 -I tools/smoke_test.py <nástroj>` řekne, jestli je to výpadek (NEDOSTUPNÉ),
+   nebo změna stránky (CHYBA) – tu zapiš do `poznamky_pro_skill.md` a řiď se obecným postupem v `portaly.md`.
 4. **Stáhni snímek** do `pracovni/<svazek>/` a nech ho tam – před dalším stažením se podívej, jestli ho už nemáš.
    Najdi zápis, **přečti ho sám ze snímku** (přiblíž si výřez v plném rozlišení).
    **Pomůcky ke knize:** před otevřením `python3 -I tools/knihy.py ukaz <klíč>` (např. `mza_6018`, nebo `hledej <fara>`)
@@ -123,8 +124,7 @@ Základní smyčka pro každou osobu:
    6. osobu/osoby do `data/osoby.py` (`f` fakta, `r` klíč zápisu, `st="doc"`), sourozence, jejich partnery a děti do `RODINA`, nejisté příbuzné jen jako poznámku do `SIDE`;
       klíč zápisu k existující osobě přidej `python3 -I tools/zapis.py odkaz <číslo osoby | část jména z SIDE> <klíč>`.
    Nová obec předků → `tools/mista.py pridej "Obec"` (mapa), nový pradědeček nebo prababička (8–15) → rod do `LINES`.
-   Při převzetí staršího výzkumu bez původních snímků nevytvářej náhradní výřezy ani rámečky. Zachovej informaci,
-   že podklad chybí; souhrn obsahu není doslovný přepis a chybějící výřez či rámeček dál hlásí `kontrola.py`.
+   Převzatý výzkum bez snímků: nic nedomýšlej, postup v `data.md` → `zaznamy.json`.
 6. **Zapiš hledání do deníku** `data/research_log.md` – i neúspěšné, s rozsahem (které roky / snímky jsi prošel)
    a u neúspěšného, jestli s dokladem, nebo jen orientačně (Pomocníci níže).
    **Zjevně související výskyt** po cestě (vzácné příjmení rodu, stejný dům, jméno z rodinného vyprávění) zapiš do
@@ -146,8 +146,6 @@ Pravidla, která chrání kvalitu:
 - **Když čtení nejde** (hodně „[…]“, nečteš jména a obce) – i u jediného obrázku od uživatele – zjisti příčinu
   (rozlišení, kontrast, písmo, kontext), zkus ji odstranit a uživateli napiš proč a co pomůže
   (`matriky.md` → Když se zápis nedaří přečíst).
-- Při změně Kekulého čísel zkontroluj a aktualizuj i odkazy na čísla osob: `SIDE.k`, klíče `LINES`,
-  číselné odkazy v `web.json` a odkazy na osoby v příbězích. Zkontroluj také `SAME` a další textové odkazy.
 - **Čti celý zápis včetně okrajů** – pozdější poznámky o úmrtí, sňatku, legitimaci bývají nejcennější.
 - **Rodina přes čísla domů**: stejné číslo popisné a řemeslo přes generace je silná stopa; v knize hledej celé domácnosti.
 - **Ztotožnění míst ověř** podle panství/kraje v zápisu (německé „Langenau“ je v Čechách několikrát – rozhodne
@@ -155,11 +153,10 @@ Pravidla, která chrání kvalitu:
 - **Sčítání lidu 1857–1921** ukáže, kdo spolu v domě bydlel a odkud přišel (`reference/scitani.md`).
 - U úředníků, vojáků, lékařů, učitelů, farářů zkus noviny a ročenky (`portaly.md` → Noviny); pro 17. století soupis
   poddaných 1651, berní rulu a gruntovní knihy (`portaly.md` → Starší prameny) – matriky před ~1650 skoro nejsou.
-- **Když matrika nestačí** (původ přistěhovalce či vojáka, chybějící rodiče): písemnosti vrchnosti – soupisy poddaných,
-  svatební smlouvy, sirotčí a pozůstalostní spisy (fond „Velkostatek <panství>“); u mlynářů karta mlýna na vodnimlyny.cz;
-  zemské desky jen u svobodníků a majitelů statků (`portaly.md` → Starší prameny).
-- **Spornou věc**, kterou nerozhodneš (dvě čtení, dva kandidáti), ukaž uživateli s výřezem a nech ho rozhodnout; do té
-  doby `prob`. Desítky sporných čtení po velkém kole nedávej do chatu po jednom: sesbírej je do
+- **Když matrika nestačí** (původ přistěhovalce či vojáka, chybějící rodiče, mlynář, svobodník): `portaly.md` → Starší prameny.
+- **Sporná čtení nejdřív projdi sám, silnějším modelem** (`matriky.md` → Sporná čtení). Většinu tak rozhodneš bez uživatele.
+- **Spornou věc**, kterou ani tak nerozhodneš (dvě čtení, dva kandidáti), ukaž uživateli s výřezem a nech ho
+  rozhodnout; do té doby `prob`. Desítky sporných čtení po velkém kole nedávej do chatu po jednom: sesbírej je do
   `pracovni/sporna_cteni.json` (klíč zápisu, výřez, otázka, možnosti, tvůj návrh) a udělej jednu stránku, kde
   uživatel u každého klikne na odpověď (artefakt s ukládáním odpovědí, jinak HTML s tlačítkem „stáhnout odpovědi“).
   Odpovědi pak zapracuj do dat a zapiš do deníku.
@@ -202,8 +199,7 @@ Na velké kolo (např. „projdi 5 svazků a najdi všechny Nováky“) můžeš
 jinou větev nebo archiv (jedno kolo ≈ 15–25 nových předků). Stojí hodně kreditů – před velkým kolem řekni uživateli,
 co plánuješ a proč, a nech si to schválit. Postup kola (plán → čtenáři `rodokmen-ctenar` na Sonnetu → ověření →
 nezávislý audit `tools/audit.py` v Codexu → rozhodnutí, jak dál) popisuje skill `rodokmen-orchestrace` – načti ho před
-každým kolem s pomocníky. **Spouštěj je na levnějším modelu** (pokud to prostředí podporuje a dovoluje; vhodný model
-vyber podle jeho pravidel):
+každým kolem s pomocníky. **Spouštěj je na levnějším modelu** (Claude Code: Agent s `model: "sonnet"`; Codex: `spawn_agent` s levnějším modelem z jeho nabídky; jinde podle prostředí):
 hledání a první čtení zvládnou, ověření na snímku a zápis do dat děláš ty. Řekni to uživateli, ať ví, proč kredity
 tolik neubývají.
 - Přesné zadání: svazek, snímky, koho hledat, formát výsledku (klíč, snímek, souřadnice zápisu, přepis), technické
@@ -303,17 +299,16 @@ místo, jinak archiv zablokuje požadavky.
 
 | Nástroj | K čemu |
 |---|---|
-| `aron_search.py`, `aron_img.py` | ARON (SOA Zámrsk): hledání svazků; snímek, trvalý odkaz, zápis svazku; `aron_img.py odkazy [--opravit]` opraví staré odkazy, které otevřou první snímek |
+| `aron_search.py`, `aron_img.py` | ARON (SOA Zámrsk): hledání svazků; snímek, trvalý odkaz, zápis svazku; `aron_img.py odkazy [--opravit]` opraví staré odkazy, které otevřou jiný snímek |
 | `portafontium.py` | SOA Plzeň (Porta fontium) bez prohlížeče – matriky i gruntovní knihy |
 | `litomerice.py`, `mza.py` | SOA Litoměřice; MZA Brno (`mza.py hledat` najde knihy) |
 | `vademecum.py`, `brno_encyklopedie.py`, `matricula.py`, `matricula_snimek.js` | židovské matriky (Národní archiv); Brno – osobnosti, ulice, hroby; Matricula – seznamy a snímek přes Playwright |
 | `slovakiana.py hledat / harok / stahni` | sčítací hárky 1930 a 1940 ze Slovakiany (Slovensko): index hárků obce s čísly domů, popis hárku, originály vybraných hárků (nejvýš 10 najednou, 1 požadavek za 10 s) |
-| `vezni.py`, `arolsen.py`, `mauthausen.py`, `obeti.py` | vězni a oběti 2. světové války |
+| `vezni.py`, `arolsen.py`, `mauthausen.py`, `obeti.py` | vězni a oběti 2. světové války; `arolsen.py` a `obeti.py` chtějí **souhlas uživatele** (`portaly.md` → Oběti) |
 | `ebadatelna.py` | SOA Praha: trvalý odkaz, náhled a výřez ze snímku uloženého z prohlížeče (stahovat nesmí) |
 | `ahmp_search.sh`, `ahmp_scan.py` | matriky Prahy (AHMP) – jen do 30. 11. 2026, pak prohlížeč (`portaly.md`) |
 | `ahmp_odkaz.py` | převod starých odkazů AHMP (`permalink?xid=…&scan=…`) na nový tvar `permalink/<kniha>/<uuid snímku>` podle mapy |
 | `policie_prihlasky.py` | pražské policejní přihlášky 1850–1914 |
-| `obeti.py`, `arolsen.py`, `mauthausen.py` | oběti 2. světové války (holocaust.cz, Arolsen, Mauthausen); první dva chtějí **souhlas uživatele** (`portaly.md` → Oběti) |
 | `soal_zoomify.py` | snímek SOA Litoměřice (knihu najdi v prohlížeči); ZA Opava jen v prohlížeči (`portaly.md`) |
 | `cintoriny.py` | hroby na slovenských hřbitovech (cintoriny.sk) |
 | `zayt.py` | židovské matriky a familiantské knihy (zayt.org) |

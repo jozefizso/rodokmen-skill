@@ -42,26 +42,80 @@ def slova_obce(fakty):
     return list(dict.fromkeys(OBEC_RE.findall(" ".join(fakty))))[:4]
 
 
+# Křestní jména, u kterých koncovka -a/-e neurčí pohlaví: mužská na -a, ženská bez -a/-e a jména mužská i ženská.
+JMENA_MUZ = {"Ilja", "Kuba", "Honza", "Jura", "Míla", "Jirka", "Sáva", "Toma", "Ota", "Franta", "Jarda", "Fanda", "Tonda",
+             "Vilda", "Uwe", "Luka", "Barnaba", "Kosma"}
+JMENA_ZENA = {"Elisabeth", "Elisabet", "Agnes", "Ruth", "Gertrud", "Edith", "Judith", "Judit", "Miriam", "Ingrid", "Dagmar",
+              "Carmen", "Margareth", "Margit", "Hedwig", "Theres", "Hildegard", "Karin", "Ester", "Esther", "Adelheid",
+              "Brigitt", "Lisbeth", "Elsbeth", "Irmgard", "Mechthild", "Walburg", "Notburg", "Kriemhild", "Beatrix",
+              "Lilith", "Sibyl"}
+JMENA_OBOJI = {"Nikola", "Andrea", "Saša", "Sasa", "Luca", "Mika", "Kim", "Jona", "Elia", "Noa"}   # rozhodne příjmení
+
+
+def vypada_na_zenu(jmeno):
+    """Podle prvního křestního jména (a příjmení na -ová): True žena, False muž, None nejde poznat (zkratka, „N. N.“,
+    „neuveden“, jméno mužské i ženské bez příjmení na -ová, mužské jméno s příjmením na -ová)."""
+    slova = re.sub(r"\(.*?\)", "", jmeno or "").split()
+    if not slova or "neuveden" in jmeno or not slova[0].isalpha() or len(slova[0]) < 2:
+        return None
+    krestni = slova[0]
+    zensky_tvar = len(slova) > 1 and slova[-1].endswith("ová")   # Nováková × Novák
+    if krestni in JMENA_OBOJI:
+        return True if zensky_tvar else None
+    if krestni in JMENA_MUZ:
+        tip = False
+    elif krestni in JMENA_ZENA:
+        tip = True
+    else:
+        tip = krestni[-1] in "aeáé"   # Anna, Marie, Kateřina × Jan, Jiří, Matěj
+    return None if zensky_tvar and not tip else tip   # mužské jméno s příjmením na -ová: nelze rozhodnout
+
+
+def dvojita_cisla(zdroj):
+    """Čísla osob zapsaná v `P = {…}` víckrát (druhý zápis tiše přepíše první); čte se strom Pythonu, ne text."""
+    try:
+        strom = ast.parse(zdroj)
+    except SyntaxError:
+        return []
+    for uzel in strom.body:
+        if isinstance(uzel, ast.Assign) and isinstance(uzel.value, ast.Dict) \
+                and any(isinstance(t, ast.Name) and t.id == "P" for t in uzel.targets):
+            klice = [k.value for k in uzel.value.keys if isinstance(k, ast.Constant) and isinstance(k.value, int)]
+            return sorted({k for k in klice if klice.count(k) > 1})
+    return []
+
+
+# Závorka, která u čp. označuje jiný zdroj než zápis (strom, vyprávění, pozemková kniha, kronika, literatura, PK) nebo
+# cituje matriku „(N 1780 sn. 5)“; obecná „(kniha …)“ ani „(z Hořic str. 3)“ čp. neomluví.
+ZDROJ_CP = re.compile(r"\([^)]*\b(?:strom|vyprávění|rodin)|\((?:podle |dle |z )?(?:pozemkov\w* knih\w*|kronik\w*|literatur\w*|PK\s*\d)", re.I)
+CITACE_MATRIKY = re.compile(r"\([NOZ] \d[^)]*\b(?:pag|str|sn)\.")
+
+
+def je_predek(p, d):
+    """Je číslo p týmž číslem jako d, nebo jeho předkem (Kekuléovo číslo: rodič má číslo děleno dvěma)?"""
+    while d > p:
+        d //= 2
+    return d == p
+
+
 def research_log_stats(path):
-    """Count numbered research-log rows and return duplicate identifiers."""
-    identifier_re = re.compile(r"^\|\s*(\d+|[A-Za-z][A-Za-z0-9]*-\d+)\s*\|")
-    seen, duplicates = {}, set()
-    rows = 0
+    """Počet řádků deníku s číslem nebo textovým ID (1, BA-1, STR-10) a ID, která se opakují (bez ohledu na velikost písmen)."""
+    id_re = re.compile(r"^\|\s*(\d+|[A-Za-z][A-Za-z0-9]*-\d+)\s*\|")
+    videno, duplicity, radku = {}, set(), 0
     if not os.path.exists(path):
-        return rows, []
+        return radku, []
     with open(path, encoding="utf-8-sig") as f:
-        for line in f:
-            match = identifier_re.match(line)
-            if not match:
+        for l in f:
+            m = id_re.match(l)
+            if not m:
                 continue
-            rows += 1
-            identifier = match.group(1)
-            normalized = identifier.casefold()
-            if normalized in seen:
-                duplicates.add(seen[normalized])
+            radku += 1
+            klic = m.group(1).casefold()
+            if klic in videno:
+                duplicity.add(videno[klic])
             else:
-                seen[normalized] = identifier
-    return rows, sorted(duplicates, key=str.casefold)
+                videno[klic] = m.group(1)
+    return radku, sorted(duplicity, key=str.casefold)
 
 
 def main():
@@ -442,6 +496,27 @@ def main():
             if name.endswith(".md"):
                 obsah = open(os.path.join(story_dir, name), encoding="utf-8").read()
                 texty += [(f"pribehy/{name}", odst) for odst in re.split(r"\n\s*\n|\n(?=#)", obsah)]
+    # na web jdou i hypotézy (stránky rodů) a deník
+    for h in ns.get("HYPOTEZY", []):   # web ukazuje nadpis, text i položky „jméno – text“ (chybnou položku hlásí kontrola výš)
+        if isinstance(h, dict):
+            polozky = " ".join(f"{x[0]} {x[1]}" for x in h.get("polozky", [])
+                               if isinstance(x, (tuple, list)) and len(x) == 2 and all(isinstance(y, str) for y in x))
+            texty.append((f"hypotéza {h.get('nadpis', '')}", f"{h.get('nadpis', '')} {h.get('text', '')} {polozky}"))
+    log = os.path.join(DATA, "research_log.md")
+    if os.path.exists(log):   # na web jde celý soubor; v řádku tabulky bez sloupců č. a datum (datum hledání není rok události)
+        for n, l in enumerate(open(log, encoding="utf-8-sig"), 1):
+            m = re.match(r"^\|\s*(\d+)\s*\|[^|]*\|(.*)$", l)
+            texty.append((f"deník ř. {m.group(1)}" if m else f"deník (řádek {n} souboru)", m.group(2) if m else l))
+    for i in ns.get("ISSUES", []):   # „Co hledáme“ bere štítek stavu z textu před dvojtečkou
+        if isinstance(i, str):
+            nazev, t = i, i
+        elif isinstance(i, (tuple, list)) and len(i) == 2 and all(isinstance(y, str) for y in i):
+            nazev, t = i
+        else:
+            continue   # chybný záznam už hlásí kontrola výš
+        if t and not re.match(r"(Otevřené|Částečně vyřešeno|Vyřešeno|Hypotéza)(\s*\([^)]*\))?:", t):
+            warn.append(f"ISSUES: „{nazev[:60]}“ – text nezačíná stavem (Otevřené: / "
+                        "Částečně vyřešeno: / Vyřešeno: / Hypotéza:), na webu bude bez štítku")
     for kde, text in texty:
         denik = kde.startswith("deník")   # řádek deníku míchá roky z různých století – rozhoduje jen okolí nálezu
         if not denik and not recent(text):
@@ -467,10 +542,10 @@ def main():
             warn.append(f"rod {jmeno} má už {n} generací – je čas napsat příběh rodu "
                         f"(data/pribeh.md, reference/pribehy.md); koncept nejdřív ukaž uživateli v chatu")
 
-    log = os.path.join(DATA, "research_log.md")
-    rows, duplicate_ids = research_log_stats(log)
-    if duplicate_ids:
-        err.append(f"deník obsahuje duplicitní identifikátory: {', '.join(duplicate_ids)}")
+    rows, duplicity_deniku = research_log_stats(os.path.join(DATA, "research_log.md"))
+    if duplicity_deniku:
+        warn.append(f"deník obsahuje opakovaná čísla řádků: {', '.join(duplicity_deniku)} – při slučování deníků "
+                    f"zachovej původní ID nebo je přečísluj, ať je v celém deníku jedinečné")
     print(f"{len(P)} osob, {len(zaz)} zápisů, {len(svazky)} svazků, {rows} řádků deníku")
     for e in err:
         print("CHYBA:", e)

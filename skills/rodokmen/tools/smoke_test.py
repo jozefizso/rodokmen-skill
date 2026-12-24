@@ -57,6 +57,8 @@ def spust(nazev, prikaz, ocek, volitelne):
         return "NEDOSTUPNÉ", "časový limit 150 s"
     vystup = (r.stdout or "") + "\n" + (r.stderr or "")
     dt = f"{time.time() - t0:.0f} s"
+    if r.returncode == 4:   # tools/souhlas.py: uživatel zatím neodsouhlasil podmínky portálu
+        return "PŘESKOČENO", f"chce souhlas uživatele s podmínkami ({prikaz[0]} souhlas, portaly.md → Oběti)"
     if r.returncode == 0 and ocek in (r.stdout or ""):
         return "OK", dt
     if any(s in vystup for s in SIT) or volitelne:

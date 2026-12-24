@@ -11,7 +11,7 @@ Použití: python3 <skill>/tools/novy_projekt.py <cílová složka> [--ukazka] [
                   novou verzi šablony jako základ; soubor v projektu nezmění a další aktualizace ho už nehlásí
 
 Vytvoří: data/ (prázdné kostry nebo ukázka), web/ (Astro web), tools/ (kopie nástrojů),
-vyrezy/, zdroje/, dokumenty/, pracovni/, CLAUDE.md a AGENTS.md (stejný text, jeden zdroj pravdy je CLAUDE.md),
+vyrezy/, zdroje/, dokumenty/, pracovni/, CLAUDE.md, AGENTS.md (pro Codex, Cursor a OMP odkaz na CLAUDE.md),
 .gitignore, .gitattributes (konce řádků LF i na Windows), .claude/launch.json (náhled v Claude desktop)
 a .claude/agents/rodokmen-ctenar.md (pomocník-čtenář na levnějším modelu).
 Do .claude/settings.json doplní zákaz přímého curl/wget
@@ -468,19 +468,13 @@ def main():
         os.makedirs(os.path.join(dst, d), exist_ok=True)
     if not mimo(dst, os.path.join(dst, ".claude", "x")) and not kolize(dst, os.path.join(dst, ".claude", "agents", "x")):
         os.makedirs(os.path.join(dst, ".claude", "agents"), exist_ok=True)   # ne přes odkaz .claude mimo projekt
-    for name in ("CLAUDE.md", ".gitignore", ".gitattributes", "poznamky_pro_skill.md", os.path.join(".claude", "launch.json")):
+    for name in ("CLAUDE.md", "AGENTS.md", ".gitignore", ".gitattributes", "poznamky_pro_skill.md", os.path.join(".claude", "launch.json")):
         out = os.path.join(dst, name)
         if not os.path.lexists(out) and not mimo(dst, out) and not kolize(dst, out):   # ne přes odkaz mimo projekt
             copy(os.path.join(SKILL, "template", name), out)
-    # AGENTS.md má stejný text jako CLAUDE.md – jeden zdroj pravdy, ať se návod pro Cursor a Claude Code nerozejde.
-    # Claude Code čte CLAUDE.md, Cursor AGENTS.md. Když v projektu CLAUDE.md už je (třeba s pravidly pro Windows),
-    # převezme se on, ne šablona znovu. Šablona template/AGENTS.md je tentýž text pro člověka, který se dívá do šablony.
-    agents = os.path.join(dst, "AGENTS.md")
-    claude_md = os.path.join(dst, "CLAUDE.md")
-    if (not os.path.lexists(agents) and os.path.isfile(claude_md) and not os.path.islink(claude_md)
-            and not mimo(dst, agents) and not kolize(dst, agents)):   # ne z cizího souboru ani přes odkaz ven
-        copy(claude_md, agents)
     nastaveni(dst, True if "--hlidac" in sys.argv else False if "--bez-hlidace" in sys.argv else None)
+    if "--codex" in sys.argv:
+        nastaveni_codex(dst)
     if not kolize(dst, os.path.join(dst, ".skill_verze")):   # SKILL.md podle něj nabídne aktualizaci; odkaz nahradí
         zapis(os.path.join(dst, ".skill_verze"), cti(os.path.join(SKILL, "VERZE")))
     print("Projekt připraven:", dst)
